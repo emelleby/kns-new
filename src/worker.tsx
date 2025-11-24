@@ -31,12 +31,18 @@ export type AppContext = {
 export default defineApp([
   setCommonHeaders(),
 
-  // 🔧 CONDITIONAL MIDDLEWARE - Only runs for non-auth routes
-  async ({ ctx, request, headers }) => {
+  // 🔧 CONDITIONAL MIDDLEWARE - Only runs for non-auth routes and non-action requests
+  async ({ ctx, request, response: { headers }, isAction }) => {
     // Always initialize services
     await initializeServices();
 
     // Skip middleware setup for auth routes
+    // Skip middleware setup for RSC actions - they handle their own auth/context
+    if (isAction) {
+      console.log('🔍 Skipping middleware for RSC action:', new URL(request.url).pathname);
+      return;
+    }
+
     if (shouldSkipMiddleware(request)) {
       console.log('🔍 Skipping middleware for:', new URL(request.url).pathname);
       return;
