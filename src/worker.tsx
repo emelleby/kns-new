@@ -86,7 +86,7 @@ export default defineApp([
 
         // If no subdomain, show main landing page
         if (!orgSlug) {
-          return HomePage;
+          return <HomePage ctx={ctx} />;
         }
 
         // If we have an organization but user isn't logged in or doesn't have role
@@ -98,7 +98,7 @@ export default defineApp([
         }
 
         // Show organization dashboard for subdomain requests
-        return OrgDashboard;
+        return <OrgDashboard ctx={ctx} request={request} />;
       },
     ]),
 
@@ -148,7 +148,8 @@ export default defineApp([
     route("/api/auth/*", async ({ request }) => {
       try {
         await initializeServices();
-        const { auth } = await import("@/lib/auth");
+        const { initAuth } = await import("@/lib/auth");
+        const auth = initAuth();
         const response = await auth.handler(request);
         return response;
       } catch (error) {

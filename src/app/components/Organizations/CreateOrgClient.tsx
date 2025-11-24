@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { BetterAuthLogin } from "@/app/pages/user/BetterAuthLogin";
 import { createOrganization } from "@/app/serverActions/orgs/createOrg";
-import { env } from "cloudflare:workers";
 
 interface CreateOrgClientProps {
   initialUser: any;
+  siteUrl: string;
 }
 
-export function CreateOrgClient({ initialUser }: CreateOrgClientProps) {
+export function CreateOrgClient({ initialUser, siteUrl }: CreateOrgClientProps) {
   const [user, setUser] = useState(initialUser);
   const [showSuccess, setShowSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,11 +28,11 @@ export function CreateOrgClient({ initialUser }: CreateOrgClientProps) {
     event.preventDefault();
     setIsSubmitting(true);
     setError(null);
-    
+
     try {
       const formData = new FormData(event.currentTarget);
       const result = await createOrganization(formData);
-      
+
       if (result.success) {
         console.log('✅ Organization created successfully, redirecting to:', result.redirectUrl);
         // Force a full page redirect to the new subdomain
@@ -62,7 +62,7 @@ export function CreateOrgClient({ initialUser }: CreateOrgClientProps) {
               Sign up or sign in to get started
             </p>
           </div>
-          
+
           <BetterAuthLogin
             onAuthSuccess={handleAuthSuccess}
             redirectOnSuccess={false}
@@ -91,13 +91,13 @@ export function CreateOrgClient({ initialUser }: CreateOrgClientProps) {
               Welcome {user.name || user.email}! Set up your organization to get started.
             </p>
           </div>
-          
+
           {error && (
             <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
               {error}
             </div>
           )}
-          
+
           {/* Changed from action={createOrganization} to onSubmit={handleSubmit} */}
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
@@ -132,12 +132,12 @@ export function CreateOrgClient({ initialUser }: CreateOrgClientProps) {
                   placeholder="acme-corp"
                 />
                 <span className="inline-flex blur-xs items-center px-3 py-2 border border-l-0 border-gray-300 bg-gray-50 text-gray-500 rounded-r-md text-sm">
-                  .${env.SITE_URL}
+                  .{siteUrl}
                 </span>
               </div>
               <p className="mt-2 text-sm text-gray-500">
-                <div className="inline-flex">Your organization will be available at: https://[subdomain]</div>
-                <div className="inline-flex blur-xs mx-1">.${env.SITE_URL}</div>
+                <span className="inline-flex">Your organization will be available at: https://[subdomain]</span>
+                <span className="inline-flex blur-xs mx-1">.{siteUrl}</span>
               </p>
             </div>
 
