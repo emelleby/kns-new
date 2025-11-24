@@ -1,9 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "~~~~CHANGE ME 1~~~~",
+  "name": "kns-new",
   "main": "src/worker.tsx",
   "compatibility_date": "2025-05-07",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "binding": "ASSETS"
   },
@@ -19,20 +21,22 @@
     ]
   },
   "vars": {
-    "WEBAUTHN_APP_NAME": "~~~~CHANGE ME 2~~~~",
-    "SITE_URL": "~~~~CHANGE ME 3~~~~",
+    "WEBAUTHN_APP_NAME": "kns-new",
+    "SITE_URL": "http://localhost:5174"
   },
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["SessionDurableObject"]
+      "new_sqlite_classes": [
+        "SessionDurableObject"
+      ]
     }
   ],
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "~~~~CHANGE ME 4~~~~",
-      "database_id": "~~~~CHANGE ME 5~~~~"
+      "database_name": "kns-new",
+      "database_id": "63037ae6-d8e3-485e-a6a0-0e89d0ab7303"
     }
   ]
 }

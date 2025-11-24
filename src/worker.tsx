@@ -8,12 +8,12 @@ import { userRoutes } from "@/app/pages/user/routes";
 import AdminPage from "@/app/pages/admin/Admin";
 import { type User, type Organization, db, setupDb } from "@/db";
 import { env } from "cloudflare:workers";
-import { 
-  initializeServices, 
-  setupOrganizationContext, 
-  setupSessionContext, 
+import {
+  initializeServices,
+  setupOrganizationContext,
+  setupSessionContext,
   extractOrgFromSubdomain,
-  shouldSkipMiddleware 
+  shouldSkipMiddleware
 } from "@/lib/middlewareFunctions";
 import CreateOrgPage from "@/app/pages/orgs/CreateOrgPage";
 import OrgDashboard from "@/app/components/Organizations/OrgDashboard";
@@ -30,45 +30,45 @@ export type AppContext = {
 
 export default defineApp([
   setCommonHeaders(),
-  
+
   // 🔧 CONDITIONAL MIDDLEWARE - Only runs for non-auth routes
   async ({ ctx, request, headers }) => {
     // Always initialize services
     await initializeServices();
-    
+
     // Skip middleware setup for auth routes
     if (shouldSkipMiddleware(request)) {
       console.log('🔍 Skipping middleware for:', new URL(request.url).pathname);
       return;
     }
-    
+
     // Setup context for other routes
     await setupSessionContext(ctx, request);
     await setupOrganizationContext(ctx, request);
-    
+
     // Handle organization errors for frontend routes
-    if (ctx.orgError && 
-        !request.url.includes('/api/') && 
-        !request.url.includes('/user/') &&
-        !request.url.includes('/orgs/new')) {
+    if (ctx.orgError &&
+      !request.url.includes('/api/') &&
+      !request.url.includes('/user/') &&
+      !request.url.includes('/orgs/new')) {
 
       const url = new URL(request.url);
-      
+
       if (ctx.orgError === 'ORG_NOT_FOUND') {
         // Redirect to main domain with org creation option
-        const mainDomain = url.hostname.includes('localhost') 
-          ? 'localhost:5173' 
+        const mainDomain = url.hostname.includes('localhost')
+          ? 'localhost:5174'
           : url.hostname.split('.').slice(-2).join('.');
-        
+
         const orgSlug = extractOrgFromSubdomain(request);
         return new Response(null, {
           status: 302,
-          headers: { 
-            Location: `${url.protocol}//${mainDomain}/orgs/new?suggested=${orgSlug}` 
+          headers: {
+            Location: `${url.protocol}//${mainDomain}/orgs/new?suggested=${orgSlug}`
           },
         });
       }
-      
+
       if (ctx.orgError === 'NO_ACCESS') {
         // User is logged in but not a member - show login page
         return new Response(null, {
@@ -78,17 +78,17 @@ export default defineApp([
       }
     }
   },
-  
+
   render(Document, [
     route("/", [
       ({ ctx, request }) => {
         const orgSlug = extractOrgFromSubdomain(request);
-        
+
         // If no subdomain, show main landing page
         if (!orgSlug) {
           return HomePage;
         }
-        
+
         // If we have an organization but user isn't logged in or doesn't have role
         if (ctx.organization && (!ctx.user || !ctx.userRole)) {
           return new Response(null, {
@@ -96,7 +96,7 @@ export default defineApp([
             headers: { Location: "/user/login" },
           });
         }
-        
+
         // Show organization dashboard for subdomain requests
         return OrgDashboard;
       },
@@ -113,7 +113,7 @@ export default defineApp([
         </div>
       );
     }),
-    
+
     route("/no-access", ({ request }) => {
       const url = new URL(request.url);
       const slug = url.searchParams.get('slug');
@@ -128,7 +128,7 @@ export default defineApp([
 
     route("/orgs/new", CreateOrgPage),
     route("/dashboard", OrgDashboard),
-    
+
     route("/protected", [
       ({ ctx }) => {
         if (!ctx.user) {
@@ -140,10 +140,10 @@ export default defineApp([
       },
       Home,
     ]),
-    
+
     route("/admin", AdminPage),
     prefix("/user", userRoutes),
-    
+
     // API Routes
     route("/api/auth/*", async ({ request }) => {
       try {
@@ -153,8 +153,8 @@ export default defineApp([
         return response;
       } catch (error) {
         console.error('🚨 Auth route error:', error);
-        return new Response(JSON.stringify({ 
-          error: 'Auth failed', 
+        return new Response(JSON.stringify({
+          error: 'Auth failed',
           message: error?.message || String(error)
         }), {
           status: 500,

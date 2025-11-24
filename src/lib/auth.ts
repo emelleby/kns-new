@@ -11,14 +11,14 @@ import { db } from "@/db";
 export const createAuth = () => {
   // Get the site URL from env, fallback to yoursite.com
   const siteUrl = env.SITE_URL;
-  
+
   return betterAuth({
     database: prismaAdapter(db, {
       provider: "sqlite",
     }),
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    emailAndPassword: {  
+    emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
     },
@@ -43,8 +43,8 @@ export const createAuth = () => {
     trustedOrigins: [
       siteUrl,                 // yoursite.com
       `*.${siteUrl}`,          // *.yoursite.com
-      "localhost:5173",
-      "*.localhost:5173",
+      "localhost:5174",
+      "*.localhost:5174",
       "localhost:8787",
       "*.localhost:8787",
     ],
