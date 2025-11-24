@@ -20,14 +20,14 @@ export default function HomePage({ ctx }: { ctx: AppContext }) {
           <p className="text-sm text-gray-500 mb-4">
             Role: {ctx.user.role || "user"}
           </p>
-          <div className="w-full inline-flex items-center justify-between">
+          <div className="w-full inline-flex items-center gap-4 justify-between">
             <a
               href="/"
               className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
             >
               Go Home!
             </a>
-            <div className="items-center space-x-2 mx-4">
+            <div className="items-center">
               <LogoutButton
                 className="bg-red-500 text-white px-4 py-2 rounded hover:bg-rose-500"
                 redirectTo="/user/login"
@@ -35,7 +35,7 @@ export default function HomePage({ ctx }: { ctx: AppContext }) {
                 Logout!
               </LogoutButton>
             </div>
-            <div className="items-center space-x-2">
+            <div className="items-center">
               <RoleToggleButton
                 currentRole={ctx.user.role || "user"}
                 userId={ctx.user.id}
