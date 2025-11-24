@@ -9,8 +9,8 @@ interface LogoutButtonProps {
   redirectTo?: string;
 }
 
-export function LogoutButton({ 
-  className = "bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600", 
+export function LogoutButton({
+  className = "bg-rose-500 text-white px-4 py-2 rounded hover:bg-rose-600",
   children = "Logout",
   redirectTo = "/user/login"
 }: LogoutButtonProps) {
@@ -20,9 +20,9 @@ export function LogoutButton({
   const handleLogout = async () => {
     try {
       setError(null);
-      
+
       const result = await authClient.signOut();
-      
+
       if (result.error) {
         setError(result.error.message);
         return;
@@ -50,7 +50,7 @@ export function LogoutButton({
       >
         {isPending ? "Logging out..." : children}
       </button>
-      
+
       {error && (
         <div className="absolute top-full left-0 mt-2 p-2 bg-red-100 border border-red-300 text-red-700 text-sm rounded whitespace-nowrap z-10">
           {error}

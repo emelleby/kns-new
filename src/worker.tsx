@@ -99,6 +99,7 @@ export default defineApp([
 
         // Show organization dashboard for subdomain requests
         return <OrgDashboard ctx={ctx} request={request} />;
+        // OrgDashboard(ctx = { ctx }, request = { request });
       },
     ]),
 
@@ -128,6 +129,22 @@ export default defineApp([
 
     route("/orgs/new", CreateOrgPage),
     route("/dashboard", OrgDashboard),
+
+    route("/hello", [
+      function ({ ctx }) {
+        if (!ctx.user) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+      },
+      function ({ ctx }) {
+        return (
+          <div style={{ padding: "2rem" }}>
+            <h1 className="text-2xl font-bold">Hello {ctx.user.name}!</h1>
+            <pre>{JSON.stringify(ctx.user, null, 2)}</pre>
+          </div>
+        );
+      },
+    ]),
 
     route("/protected", [
       ({ ctx }) => {
