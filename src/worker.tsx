@@ -31,12 +31,18 @@ export type AppContext = {
 export default defineApp([
   setCommonHeaders(),
 
-  // 🔧 CONDITIONAL MIDDLEWARE - Only runs for non-auth routes
-  async ({ ctx, request, headers }) => {
+  // 🔧 CONDITIONAL MIDDLEWARE - Only runs for non-auth routes and non-action requests
+  async ({ ctx, request, response: { headers }, isAction }) => {
     // Always initialize services
     await initializeServices();
 
     // Skip middleware setup for auth routes
+    // Skip middleware setup for RSC actions - they handle their own auth/context
+    if (isAction) {
+      console.log('🔍 Skipping middleware for RSC action:', new URL(request.url).pathname);
+      return;
+    }
+
     if (shouldSkipMiddleware(request)) {
       console.log('🔍 Skipping middleware for:', new URL(request.url).pathname);
       return;
@@ -86,7 +92,7 @@ export default defineApp([
 
         // If no subdomain, show main landing page
         if (!orgSlug) {
-          return HomePage;
+          return <HomePage ctx={ctx} />;
         }
 
         // If we have an organization but user isn't logged in or doesn't have role
@@ -98,7 +104,8 @@ export default defineApp([
         }
 
         // Show organization dashboard for subdomain requests
-        return OrgDashboard;
+        return <OrgDashboard ctx={ctx} request={request} />;
+        // OrgDashboard(ctx = { ctx }, request = { request });
       },
     ]),
 
@@ -129,6 +136,22 @@ export default defineApp([
     route("/orgs/new", CreateOrgPage),
     route("/dashboard", OrgDashboard),
 
+    route("/hello", [
+      function ({ ctx }) {
+        if (!ctx.user) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+      },
+      function ({ ctx }) {
+        return (
+          <div style={{ padding: "2rem" }}>
+            <h1 className="text-2xl font-bold">Hello {ctx.user.name}!</h1>
+            <pre>{JSON.stringify(ctx.user, null, 2)}</pre>
+          </div>
+        );
+      },
+    ]),
+
     route("/protected", [
       ({ ctx }) => {
         if (!ctx.user) {
@@ -148,7 +171,8 @@ export default defineApp([
     route("/api/auth/*", async ({ request }) => {
       try {
         await initializeServices();
-        const { auth } = await import("@/lib/auth");
+        const { initAuth } = await import("@/lib/auth");
+        const auth = initAuth();
         const response = await auth.handler(request);
         return response;
       } catch (error) {

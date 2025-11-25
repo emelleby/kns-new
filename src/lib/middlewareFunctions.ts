@@ -15,13 +15,13 @@ export async function initializeServices() {
 export function shouldSkipMiddleware(request: Request): boolean {
   const url = new URL(request.url);
   const pathname = url.pathname;
-  
+
   // Skip middleware for auth routes completely
   if (pathname.startsWith('/api/auth/')) {
     console.log('🔍 Skipping middleware for auth route:', pathname);
     return true;
   }
-  
+
   return false;
 }
 
@@ -32,17 +32,18 @@ export async function setupSessionContext(ctx: AppContext, request: Request) {
       ctx.user = null;
       return;
     }
-    
+
     console.log('🔍 Setting up session context for:', new URL(request.url).pathname);
-    
+
     // Import auth
-    const { auth } = await import("@/lib/auth");
-    
+    const { initAuth } = await import("@/lib/auth");
+    const auth = initAuth();
+
     try {
       const session = await auth.api.getSession({
         headers: request.headers
       });
-      
+
       ctx.session = session;
       ctx.user = session?.user as any;
       console.log('✅ Session context set:', !!ctx.user ? `User: ${ctx.user?.email}` : 'No user');
@@ -51,7 +52,7 @@ export async function setupSessionContext(ctx: AppContext, request: Request) {
       ctx.session = null;
       ctx.user = null;
     }
-    
+
   } catch (error) {
     console.error("Session setup error:", error);
     ctx.session = null;
@@ -67,13 +68,13 @@ export async function setupOrganizationContext(ctx: AppContext, request: Request
       ctx.orgError = null;
       return;
     }
-    
+
     const url = new URL(request.url);
     console.log('🔍 Setting up organization context for:', url.pathname);
-    
+
     const orgSlug = extractOrgFromSubdomain(request);
     console.log('🔍 Extracted org slug:', orgSlug, 'from URL:', request.url);
-    
+
     if (!orgSlug) {
       // No organization context (main domain)
       ctx.organization = null;
@@ -81,7 +82,7 @@ export async function setupOrganizationContext(ctx: AppContext, request: Request
       ctx.orgError = null;
       return;
     }
-    
+
     try {
       // Find the organization
       const organization = await db.organization.findUnique({
@@ -93,7 +94,7 @@ export async function setupOrganizationContext(ctx: AppContext, request: Request
           }
         }
       });
-      
+
       if (!organization) {
         console.log('❌ Organization not found:', orgSlug);
         ctx.organization = null;
@@ -101,7 +102,7 @@ export async function setupOrganizationContext(ctx: AppContext, request: Request
         ctx.orgError = 'ORG_NOT_FOUND';
         return;
       }
-      
+
       // Check if user has access (if user is logged in)
       if (ctx.user) {
         const userMembership = organization.members?.[0];
@@ -112,24 +113,24 @@ export async function setupOrganizationContext(ctx: AppContext, request: Request
           ctx.orgError = 'NO_ACCESS';
           return;
         }
-        
+
         ctx.userRole = userMembership.role;
         console.log('✅ User has access to org:', orgSlug, 'with role:', ctx.userRole);
       } else {
         // No user logged in, but org exists
         ctx.userRole = null;
       }
-      
+
       ctx.organization = organization;
       ctx.orgError = null;
-      
+
     } catch (dbError) {
       console.error("Database error in org context:", dbError);
       ctx.organization = null;
       ctx.userRole = null;
       ctx.orgError = 'ERROR';
     }
-    
+
   } catch (error) {
     console.error("Organization context error:", error);
     ctx.organization = null;
@@ -138,10 +139,10 @@ export async function setupOrganizationContext(ctx: AppContext, request: Request
   }
 }
 
-export function extractOrgFromSubdomain(request: Request): string | null { 
+export function extractOrgFromSubdomain(request: Request): string | null {
   const url = new URL(request.url);
   const hostname = url.hostname;
-  
+
   // Handle localhost development
   if (hostname.includes('localhost')) {
     const parts = hostname.split('.');
@@ -153,7 +154,7 @@ export function extractOrgFromSubdomain(request: Request): string | null {
     }
     return null;
   }
-  
+
   // Handle workers.dev URLs
   if (hostname.includes('workers.dev')) {
     const parts = hostname.split('.');
@@ -165,7 +166,7 @@ export function extractOrgFromSubdomain(request: Request): string | null {
     }
     return null;
   }
-  
+
   // Handle custom domains (like yoursite.com)
   const parts = hostname.split('.');
   if (parts.length >= 3) {
@@ -174,6 +175,6 @@ export function extractOrgFromSubdomain(request: Request): string | null {
       return orgSlug;
     }
   }
-  
+
   return null;
 }

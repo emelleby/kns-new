@@ -34,10 +34,13 @@ export interface ListUsersQuery {
 }
 
 export interface ListUsersResponse {
-  users: User[];
-  total: number;
-  limit?: number;
-  offset?: number;
+  data: {
+    users: User[];
+    total: number;
+    limit?: number;
+    offset?: number;
+  },
+  error?: string | null
 }
 
 // Create a new user
@@ -96,8 +99,8 @@ export const setUserRole = async (userId: string, role: string): Promise<User> =
 
 // Ban a user
 export const banUser = async (
-  userId: string, 
-  banReason?: string, 
+  userId: string,
+  banReason?: string,
   banExpiresIn?: number
 ): Promise<User> => {
   try {
@@ -132,6 +135,7 @@ export const listUserSessions = async (userId: string) => {
     const result = await authClient.admin.listUserSessions({
       userId,
     });
+    console.log('result', result);
     return result;
   } catch (error) {
     console.error("Error listing user sessions:", error);

@@ -9,7 +9,7 @@ export default function OrgDashboard({ ctx, request }: RequestInfo) {
       headers: { Location: "/" }
     });
   }
-  
+
   // Redirect if not logged in or no role
   if (!ctx.user || !ctx.userRole) {
     return new Response(null, {
@@ -38,8 +38,8 @@ export default function OrgDashboard({ ctx, request }: RequestInfo) {
               <span className="text-sm text-gray-700">
                 {user.name || user.email}
               </span>
-              <a 
-                href="/user/login" 
+              <a
+                href="/user/login"
                 className="text-gray-400 hover:text-gray-500"
               >
                 Settings
@@ -53,7 +53,10 @@ export default function OrgDashboard({ ctx, request }: RequestInfo) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            Organization Dashboard for {organization.name}
+          </h1>
+          <h2 className="text-xl font-bold text-gray-900 mb-2">
             Welcome back, {user.name?.split(' ')[0] || user.email}!
           </h2>
           <p className="text-gray-600">
@@ -80,8 +83,8 @@ export default function OrgDashboard({ ctx, request }: RequestInfo) {
                 </div>
               </div>
               <div className="mt-4">
-                <a 
-                  href="/search/425100" 
+                <a
+                  href="/search/425100"
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
                 >
                   Open Search
@@ -107,8 +110,8 @@ export default function OrgDashboard({ ctx, request }: RequestInfo) {
                 </div>
               </div>
               <div className="mt-4">
-                <a 
-                  href="/settings/integrations" 
+                <a
+                  href="/settings/integrations"
                   className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
                 >
                   Configure
@@ -135,8 +138,8 @@ export default function OrgDashboard({ ctx, request }: RequestInfo) {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <a 
-                    href="/settings/team" 
+                  <a
+                    href="/settings/team"
                     className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
                   >
                     Manage Team
@@ -161,6 +164,23 @@ export default function OrgDashboard({ ctx, request }: RequestInfo) {
               <p className="mt-2 text-sm text-gray-500">
                 Start by searching for orders or setting up integrations.
               </p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white mt-6 shadow rounded-lg">
+          <div className="px-6 py-4 border-b border-gray-200">
+            <h3 className="text-lg font-medium text-gray-900">Organization information</h3>
+          </div>
+          <div className="p-6">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm text-gray-500">Organization name</p>
+                <p className="text-lg font-medium">{ctx.organization.name}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">CTX Organization</p>
+                <pre className="text-lg font-medium">{JSON.stringify(ctx.organization, null, 2)}</pre>
+              </div>
             </div>
           </div>
         </div>

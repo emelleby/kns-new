@@ -9,10 +9,10 @@ interface RoleToggleButtonProps {
   className?: string;
 }
 
-export function RoleToggleButton({ 
-  currentRole = "user", 
+export function RoleToggleButton({
+  currentRole = "user",
   userId,
-  className 
+  className
 }: RoleToggleButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -25,19 +25,39 @@ export function RoleToggleButton({
     try {
       setError(null);
       setSuccess(null);
-      
-      const result = await authClient.admin.setRole({
-        userId,
-        role: targetRole,
-      });
-      
-      if (result.error) {
-        setError(result.error.message);
-        return;
+
+      if (isAdmin) {
+        // Admin downgrading to user - use standard Better Auth method
+        const result = await authClient.admin.setRole({
+          userId,
+          role: targetRole,
+        });
+
+        if (result.error) {
+          setError(result.error.message);
+          return;
+        }
+      } else {
+        // User upgrading to admin - use custom endpoint to bypass restriction
+        const response = await fetch("/user/toggle-role", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId,
+            role: targetRole,
+          }),
+        });
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || "Failed to change role");
+        }
       }
 
       setSuccess(`Role changed to ${targetRole}!`);
-      
+
       // Refresh the page after a short delay to update the UI
       setTimeout(() => {
         window.location.reload();
@@ -53,7 +73,7 @@ export function RoleToggleButton({
     });
   };
 
-  const defaultClassName = isAdmin 
+  const defaultClassName = isAdmin
     ? "bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600"
     : "bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600";
 
@@ -64,20 +84,20 @@ export function RoleToggleButton({
         disabled={isPending}
         className={`${className || defaultClassName} ${isPending ? "opacity-50 cursor-not-allowed" : ""}`}
       >
-        {isPending 
-          ? "Changing..." 
-          : isAdmin 
-            ? "↓ Switch to User" 
+        {isPending
+          ? "Changing..."
+          : isAdmin
+            ? "↓ Switch to User"
             : "↑ Upgrade to Admin"
         }
       </button>
-      
+
       {error && (
         <div className="absolute top-full left-0 mt-2 p-2 bg-red-100 border border-red-300 text-red-700 text-sm rounded whitespace-nowrap z-10">
           {error}
         </div>
       )}
-      
+
       {success && (
         <div className="absolute top-full left-0 mt-2 p-2 bg-green-100 border border-green-300 text-green-700 text-sm rounded whitespace-nowrap z-10">
           {success}
